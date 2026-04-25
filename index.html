@@ -617,11 +617,9 @@
     </div>
   </div>
 
-  <!-- ІНШІ МАРШРУТИ -->
-  <div class="route-section" data-route="other">
-
-    <!-- Маршрут 5 -->
-    <div class="route-header" style="margin-top:8px">
+  <!-- МАРШРУТ 5 -->
+  <div class="route-section" data-route="r5">
+    <div class="route-header">
       <span class="route-num">№ 5</span>
       <span class="route-title">Південне ↔ Порт (Візирка)</span>
     </div>
@@ -635,9 +633,12 @@
         <div class="times-list" id="r5-port"></div>
       </div>
     </div>
+  </div>
 
+  <!-- МАРШРУТИ 6, 7 (тільки з Південного) -->
+  <div class="route-section" data-route="r67pvd">
     <!-- Маршрут 6 -->
-    <div class="route-header" style="margin-top:20px">
+    <div class="route-header">
       <span class="route-num alt">№ 6</span>
       <span class="route-title">Південне ↔ Доброслав</span>
       <span class="route-note">тільки п'ятниця</span>
@@ -680,9 +681,11 @@
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- Березанка -->
-    <div class="route-header" style="margin-top:20px">
+  <!-- БЕРЕЗАНКА -->
+  <div class="route-section" data-route="berezan">
+    <div class="route-header">
       <span class="route-num alt">БЕРЕЗАНКА</span>
       <span class="route-title">Березанка — Південне — Одеса</span>
     </div>
@@ -820,6 +823,7 @@ const depPools = {
   ],
   ode: [
     ...r68ode.map(x=>({...x, from:'з Одеси', to:'Південне', route:'№68'})),
+    ...r67obl.map(x=>({...x, from:'з Одеси (Обл. лікарня)', to:'Південне', route:'№67'})),
     ...berezanData.filter(x=>x.from==='Одеса').map(x=>({t:x.t, from:'з Одеси', to:x.to, route:'Березанка'})),
   ],
   obl: [
@@ -868,12 +872,51 @@ function updateNextBanner() {
   document.getElementById('countdownVal').textContent = 'через ' + minToStr(diff);
 }
 
+// ── DEPARTURE CONFIG ──
+// which route sections are visible + which col-header direction is "departure"
+const depConfig = {
+  pvd:  { routes: ['68','67','koblevo','koshary','r5','r67pvd','berezan'], colClass: 'from-pvd' },
+  ode:  { routes: ['68','67','berezan'],                                   colClass: 'from-city' },
+  obl:  { routes: ['67'],                                                  colClass: 'from-city' },
+  kob:  { routes: ['koblevo'],                                             colClass: 'from-city' },
+  kosh: { routes: ['koshary'],                                             colClass: 'from-city' },
+  port: { routes: ['r5'],                                                  colClass: 'from-city' },
+};
+
+function applyDepFilter(dep) {
+  const cfg = depConfig[dep] || depConfig.pvd;
+
+  // show/hide route sections
+  document.querySelectorAll('.route-section').forEach(section => {
+    const show = cfg.routes.includes(section.dataset.route);
+    section.classList.toggle('hidden', !show);
+  });
+
+  // highlight the active direction column, dim the other
+  document.querySelectorAll('.direction-col').forEach(col => {
+    const header = col.querySelector('.col-header');
+    if(!header) return;
+    if(dep === 'pvd') {
+      // show all, no dimming
+      col.style.opacity = '1';
+    } else {
+      // highlight departure column, dim arrival
+      const isDepCol = header.classList.contains(cfg.colClass);
+      col.style.opacity = isDepCol ? '1' : '0.4';
+    }
+  });
+
+  // sync tabs UI — set active tab to "all" or matching route
+  // (just remove active from tabs so it doesn't confuse)
+}
+
 // ── DEPARTURE PILLS HANDLER ──
 document.getElementById('depPills').addEventListener('click', e => {
   if(!e.target.classList.contains('dep-pill')) return;
   document.querySelectorAll('.dep-pill').forEach(p=>p.classList.remove('active'));
   e.target.classList.add('active');
   currentDep = e.target.dataset.dep;
+  applyDepFilter(currentDep);
   updateNextBanner();
 });
 
@@ -894,6 +937,10 @@ document.getElementById('tabs').addEventListener('click', e => {
   e.target.classList.add('active');
   document.querySelectorAll('.route-section').forEach(s => {
     if(route==='all') { s.classList.remove('hidden'); }
+    else if(route==='other') {
+      const otherRoutes = ['r5','r67pvd','berezan'];
+      otherRoutes.includes(s.dataset.route) ? s.classList.remove('hidden') : s.classList.add('hidden');
+    }
     else { s.dataset.route===route ? s.classList.remove('hidden') : s.classList.add('hidden'); }
   });
   checkEmpty();
