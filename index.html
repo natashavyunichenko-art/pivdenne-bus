@@ -78,6 +78,7 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     body::before { animation: none !important; transform: none !important; }
+    .dir-bar.needs-choice { animation: none !important; }
   }
 
   /* ── ШАПКА ── */
@@ -141,6 +142,18 @@
     transition: border-color .15s;
   }
   .dir-bar:hover, .dir-bar:focus-within { border-color: var(--blue); }
+
+  /* Поки не обрано, куди їхати, — панель підсвічена й тричі пульсує,
+     щоб її помітили. Після вибору стає звичайною. */
+  .dir-bar.needs-choice {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 4px var(--blue-100);
+    animation: hintPulse 2.4s ease-in-out 3;
+  }
+  @keyframes hintPulse {
+    0%, 100% { box-shadow: 0 0 0 4px var(--blue-100); }
+    50%      { box-shadow: 0 0 0 9px rgba(47, 107, 228, .13); }
+  }
 
   .dir-cell { flex: 1; min-width: 0; position: relative; }
   .dir-label {
@@ -418,14 +431,15 @@
   }
   .time-row.next-bus .time-val { color: var(--blue); }
   .time-tag {
-    font-size: 10px;
-    font-weight: 600;
-    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    padding: 4px 10px;
     border-radius: 999px;
   }
-  .tag-bus { background: var(--blue-100); color: var(--blue); }
-  .tag-via { background: var(--green-bg); color: var(--green); }
-  .in-min { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--ink3); white-space: nowrap; }
+  .tag-bus { background: #dbe6fc; color: var(--blue-dark); }
+  .tag-via { background: #d9f2e5; color: #0b6f40; }
+  .in-min { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
   .time-row.next-bus .in-min { color: var(--blue); font-weight: 600; }
 
   /* ── БЕРЕЗАНКА ── */
@@ -1069,6 +1083,9 @@ function renderSelects() {
     const $val = document.getElementById(kind + 'Value');
     $val.textContent = menuLabel(kind, cur);
     $val.classList.toggle('placeholder', kind === 'to' && cur === 'all');
+    if (kind === 'to') {
+      document.querySelector('.dir-bar').classList.toggle('needs-choice', cur === 'all');
+    }
 
     document.getElementById(kind + 'Menu').innerHTML = MENUS[kind].keys().map((k, i) =>
       (i === 1 ? '<div class="dd-sep"></div>' : '') +
