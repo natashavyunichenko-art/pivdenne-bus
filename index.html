@@ -333,9 +333,9 @@
   .next-banner .countdown div { font-size: 15px; font-weight: 700; }
   .next-banner .countdown small { display: block; font-size: 10px; opacity: .72; font-weight: 500; margin-top: 3px; }
 
-  .trip-line { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
-  .trip-line .stop { font-size: 12px; font-weight: 600; opacity: .95; white-space: nowrap; }
-  .trip-line .track { flex: 1; height: 12px; display: flex; align-items: center; position: relative; }
+  .trip-line { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+  .trip-line .stop { font-size: 14px; font-weight: 700; opacity: .96; white-space: nowrap; letter-spacing: -.01em; }
+  .trip-line .track { flex: 1; height: 16px; display: flex; align-items: center; position: relative; }
   .trip-line .track::before {
     content: '';
     position: absolute;
@@ -347,9 +347,10 @@
     margin: 0 auto;
     background: var(--blue);
     color: #fff;
-    padding: 0 6px;
-    font-size: 12px;
-    line-height: 1;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    line-height: 0;
   }
 
   /* ── МАРШРУТИ ── */
@@ -371,7 +372,7 @@
   .route-num.alt { color: var(--ink3); }
   .route-title { font-size: 14px; font-weight: 700; letter-spacing: -.02em; }
   .route-fare {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--ink3);
     background: var(--blue-50);
@@ -380,7 +381,7 @@
     white-space: nowrap;
   }
   .route-note {
-    font-size: 11px;
+    font-size: 12.5px;
     margin-left: auto;
     color: var(--amber);
     font-weight: 600;
@@ -465,13 +466,15 @@
   footer {
     text-align: center;
     padding: 0 20px 44px;
-    font-size: 12px;
-    color: var(--ink3);
-    max-width: var(--wrap);
+    font-size: 13px;
+    color: var(--ink2);
+    max-width: 580px;
     margin: 0 auto;
-    line-height: 1.7;
+    line-height: 1.6;
     font-weight: 500;
   }
+  footer p + p { margin-top: 8px; }
+  footer .ask { font-weight: 600; }
   footer a { color: var(--blue); font-weight: 600; text-decoration: none; }
   footer a:hover { text-decoration: underline; }
 
@@ -500,7 +503,8 @@
     main { padding: 16px 16px 46px; }
     .next-banner { padding: 16px; }
     .next-banner .big-time { font-size: 29px; }
-    .trip-line .stop { font-size: 11px; }
+    .trip-line .stop { font-size: 13px; }
+    .trip-line { gap: 9px; }
 
     .route-title { font-size: 13px; }
     .route-note { margin-left: 0; }
@@ -597,7 +601,30 @@
     </div>
     <div class="trip-line" id="tripLine">
       <span class="stop" id="tripFrom"></span>
-      <span class="track"><span class="bus" aria-hidden="true">🚌</span></span>
+      <span class="track"><span class="bus" aria-hidden="true">
+        <svg viewBox="0 0 40 19" width="33" height="15.5">
+          <!-- кузов, кремовий -->
+          <path d="M4 4.5h24l9 5v4.5a1.5 1.5 0 0 1-1.5 1.5h-32A1.5 1.5 0 0 1 2 14V6.5a2 2 0 0 1 2-2z"
+                fill="#ece6d8"/>
+          <!-- бузковий низ -->
+          <path d="M2 11.7h35V14a1.5 1.5 0 0 1-1.5 1.5h-32A1.5 1.5 0 0 1 2 14z" fill="#9a5f9e"/>
+          <!-- малинова смуга -->
+          <path d="M2 10.1h35v1.6H2z" fill="#c06a9e"/>
+          <!-- вікна -->
+          <rect x="4.5"  y="6" width="4"   height="3.4" rx=".7" fill="#4a5a62"/>
+          <rect x="9.5"  y="6" width="4"   height="3.4" rx=".7" fill="#4a5a62"/>
+          <rect x="14.5" y="6" width="4"   height="3.4" rx=".7" fill="#4a5a62"/>
+          <rect x="19.5" y="6" width="4"   height="3.4" rx=".7" fill="#4a5a62"/>
+          <rect x="24.5" y="6" width="3.4" height="3.4" rx=".7" fill="#4a5a62"/>
+          <!-- лобове скло -->
+          <path d="M29 6h.8l4.6 2.8v.6H29z" fill="#4a5a62"/>
+          <!-- колеса -->
+          <circle cx="9.5"  cy="15.3" r="2.8" fill="#24262a"/>
+          <circle cx="29.5" cy="15.3" r="2.8" fill="#24262a"/>
+          <circle cx="9.5"  cy="15.3" r="1.2" fill="#b8b8b8"/>
+          <circle cx="29.5" cy="15.3" r="1.2" fill="#b8b8b8"/>
+        </svg>
+      </span></span>
       <span class="stop" id="tripTo"></span>
     </div>
   </div>
@@ -611,8 +638,12 @@
 </main>
 
 <footer>
-  Розклад актуальний на момент публікації. Уточнюйте у перевізника —
-  <a href="https://invite.viber.com/?g2=AQA7Fu3IcqwzqklWFw%2FFLIRsWyTQuARddytD8tEwmaflPNVT%2FA7O%2FIqW9HKhUTp%2B" target="_blank" rel="noopener">📲 Viber автостанції</a>
+  <p>Через погоду, стан дороги чи технічні несправності можливі
+     скасування окремих рейсів.</p>
+  <p class="ask">Для уточнення звертайтеся:
+    <a href="https://invite.viber.com/?g2=AQA7Fu3IcqwzqklWFw%2FFLIRsWyTQuARddytD8tEwmaflPNVT%2FA7O%2FIqW9HKhUTp%2B"
+       target="_blank" rel="noopener">📲 Viber автостанції</a>
+  </p>
 </footer>
 
 <script>
