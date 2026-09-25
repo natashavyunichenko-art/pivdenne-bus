@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Розклад автобусів — Південне</title>
 <meta name="description" content="Актуальний розклад автобусів м. Південне: №68 Одеса, №67 Обласна лікарня, Коблево, Кошари, Порт, Доброслав, Любополь, Березанка.">
-<meta name="theme-color" content="#f4f7fd">
+<meta name="theme-color" content="#faf2e7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="gerb.png">
 <link rel="icon" sizes="192x192" href="icon-192.png">
@@ -17,24 +17,27 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   :root {
-    --bg: #f4f7fd;
-    --card: #ffffff;
-    --line: #e6ebf4;
-    --line-soft: #eff2f8;
+    /* осіння палітра: кремовий фон, іржаво-гарбузовий акцент */
+    --bg: #faf2e7;
+    --card: #fffcf7;
+    --line: #eddcc7;
+    --line-soft: #f5eadc;
 
-    --ink: #111d33;
-    --ink2: #5b6880;
-    --ink3: #9aa5b8;
+    --ink: #2b1c12;
+    --ink2: #6c5646;
+    --ink3: #a38c78;
 
-    --blue: #2f6be4;
-    --blue-dark: #2159cd;
-    --blue-100: #e6edfd;
-    --blue-50: #f3f7ff;
+    --accent: #bf5220;
+    --accent-dark: #9c3f14;
+    --accent-100: #f6ddc9;
+    --accent-50: #fcefe3;
+    --banner: #b54a1a;
+    --maple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l1.7 3.6 2.3-1.1-.6 4.5 3.1-2.6.6 1.9 2.7-.4-1.1 3.3 1.3.8-4.7 3.6.7 1.6-4.6-.6.1 5.5h-1.2l.1-5.5-4.6.6.7-1.6L3.9 11.5l1.3-.8-1.1-3.3 2.7.4.6-1.9 3.1 2.6-.6-4.5 2.3 1.1z'/%3E%3C/svg%3E");
 
-    --green: #0f8f52;
-    --green-bg: #e6f6ee;
-    --amber: #97671a;
-    --amber-bg: #fbf2e2;
+    --green: #5e7121;
+    --green-bg: #eaeed6;
+    --amber: #95620d;
+    --amber-bg: #fbeed3;
 
     --r-lg: 20px;
     --r-md: 12px;
@@ -53,9 +56,9 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(48% 42% at 10% 16%, rgba(47,107,228,.24), transparent 70%),
-      radial-gradient(44% 38% at 90% 10%, rgba(110,175,255,.22), transparent 70%),
-      radial-gradient(50% 42% at 80% 90%, rgba(47,107,228,.17), transparent 70%);
+      radial-gradient(48% 42% at 10% 16%, rgba(214,110,40,.22), transparent 70%),
+      radial-gradient(44% 38% at 90% 10%, rgba(232,176,60,.24), transparent 70%),
+      radial-gradient(50% 42% at 80% 90%, rgba(170,60,30,.16), transparent 70%);
     filter: blur(38px);
     animation: drift 75s ease-in-out infinite alternate;
   }
@@ -73,7 +76,7 @@
     letter-spacing: -.011em;
   }
 
-  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -141,18 +144,18 @@
     background: var(--card);
     transition: border-color .15s;
   }
-  .dir-bar:hover, .dir-bar:focus-within { border-color: var(--blue); }
+  .dir-bar:hover, .dir-bar:focus-within { border-color: var(--accent); }
 
   /* Поки не обрано, куди їхати, — панель підсвічена й тричі пульсує,
      щоб її помітили. Після вибору стає звичайною. */
   .dir-bar.needs-choice {
-    border-color: var(--blue);
-    box-shadow: 0 0 0 4px var(--blue-100);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-100);
     animation: hintPulse 2.4s ease-in-out 3;
   }
   @keyframes hintPulse {
-    0%, 100% { box-shadow: 0 0 0 4px var(--blue-100); }
-    50%      { box-shadow: 0 0 0 9px rgba(47, 107, 228, .13); }
+    0%, 100% { box-shadow: 0 0 0 4px var(--accent-100); }
+    50%      { box-shadow: 0 0 0 9px rgba(191, 82, 32, .14); }
   }
 
   .dir-cell { flex: 1; min-width: 0; position: relative; }
@@ -186,7 +189,7 @@
   .dir-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dir-value.placeholder { color: var(--ink3); font-weight: 600; }
   .dir-caret { color: var(--ink3); flex-shrink: 0; transition: transform .18s; }
-  .dir-trigger[aria-expanded="true"] .dir-caret { transform: rotate(180deg); color: var(--blue); }
+  .dir-trigger[aria-expanded="true"] .dir-caret { transform: rotate(180deg); color: var(--accent); }
 
   .swap-btn {
     flex-shrink: 0;
@@ -195,14 +198,14 @@
     height: 34px;
     border-radius: 50%;
     border: none;
-    background: var(--blue-50);
-    color: var(--blue);
+    background: var(--accent-50);
+    color: var(--accent);
     cursor: pointer;
     display: grid;
     place-items: center;
     transition: background .15s, color .15s;
   }
-  .swap-btn:hover:not(:disabled) { background: var(--blue); color: #fff; }
+  .swap-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
   .swap-btn:disabled { opacity: .4; cursor: default; }
 
   /* власний список замість системного */
@@ -220,7 +223,7 @@
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 18px;
-    box-shadow: 0 16px 40px rgba(28, 58, 120, .18);
+    box-shadow: 0 16px 40px rgba(110, 55, 20, .18);
     animation: dropIn .14s ease-out;
   }
   .dropdown.align-left { left: -6px; }
@@ -250,8 +253,8 @@
     transition: background .12s, color .12s;
   }
   #toMenu .dd-option[data-key="all"] { color: var(--ink3); }
-  .dd-option:hover, .dd-option:focus-visible { background: var(--blue-50); color: var(--blue); outline: none; }
-  .dd-option[aria-selected="true"] { background: var(--blue-50); color: var(--blue); }
+  .dd-option:hover, .dd-option:focus-visible { background: var(--accent-50); color: var(--accent); outline: none; }
+  .dd-option[aria-selected="true"] { background: var(--accent-50); color: var(--accent); }
   .dd-option .tick { margin-left: auto; flex-shrink: 0; }
   .dd-sep { height: 1px; background: var(--line); margin: 5px 10px; }
 
@@ -270,7 +273,7 @@
     transition: border-color .15s;
   }
   .search-box input::placeholder { color: var(--ink3); font-weight: 400; }
-  .search-box input:focus { border-color: var(--blue); }
+  .search-box input:focus { border-color: var(--accent); }
   .clear-btn {
     position: absolute; right: 10px; top: 50%;
     transform: translateY(-50%);
@@ -285,7 +288,7 @@
     font: inherit;
     font-size: 13px;
     font-weight: 600;
-    color: var(--blue);
+    color: var(--accent);
     background: none;
     border: none;
     padding: 0 2px;
@@ -308,7 +311,10 @@
 
   /* ── НАЙБЛИЖЧИЙ РЕЙС ── */
   .next-banner {
-    background: var(--blue);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--banner);
     color: #fff;
     border-radius: var(--r-lg);
     padding: 18px 20px;
@@ -341,17 +347,72 @@
     position: absolute;
     left: 0; right: 0;
     border-top: 1px dashed rgba(255,255,255,.45);
+    /* розрив під автобусом — щоб не підкладати під нього суцільну плашку */
+    -webkit-mask: linear-gradient(90deg, #000 calc(50% - 25px), transparent calc(50% - 25px), transparent calc(50% + 25px), #000 calc(50% + 25px));
+            mask: linear-gradient(90deg, #000 calc(50% - 25px), transparent calc(50% - 25px), transparent calc(50% + 25px), #000 calc(50% + 25px));
   }
   .trip-line .bus {
     position: relative;
     margin: 0 auto;
-    background: var(--blue);
+    background: none;
     color: #fff;
     padding: 0 8px;
     display: flex;
     align-items: center;
     line-height: 0;
   }
+
+
+  /* великий напівпрозорий кленовий лист у куті банера */
+  .next-banner::after {
+    content: '';
+    position: absolute;
+    right: -26px; bottom: -34px;
+    width: 150px; height: 150px;
+    z-index: -1;
+    opacity: .14;
+    transform: rotate(-18deg);
+    background: #fff;
+    -webkit-mask: var(--maple) center / contain no-repeat;
+            mask: var(--maple) center / contain no-repeat;
+    pointer-events: none;
+  }
+  .next-banner::before {
+    content: '';
+    position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(120deg, transparent 40%, rgba(240,160,60,.35));
+    pointer-events: none;
+  }
+
+  /* ── ЛИСТОПАД ── */
+  .leaves {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .leaf {
+    position: absolute;
+    top: -40px;
+    left: var(--x);
+    width: var(--s);
+    height: var(--s);
+    color: var(--c);
+    opacity: .55;
+    animation: fall var(--d) linear var(--delay) infinite;
+    will-change: transform;
+  }
+  .leaf svg { width: 100%; height: 100%; display: block; animation: sway calc(var(--d) / 4) ease-in-out infinite alternate; }
+  @keyframes fall {
+    from { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+    to   { transform: translate3d(var(--dx), 110vh, 0) rotate(var(--r)); }
+  }
+  @keyframes sway {
+    from { transform: translateX(-14px) rotate(-12deg); }
+    to   { transform: translateX(14px)  rotate(14deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .leaves { display: none; } }
 
   /* ── МАРШРУТИ ── */
   .route-section { margin-bottom: 28px; }
@@ -363,10 +424,10 @@
     flex-wrap: wrap;
   }
   .route-num {
-    font-size: 11px;
+    font-size: 17px;
     font-weight: 700;
-    color: var(--blue);
-    letter-spacing: .03em;
+    color: var(--accent);
+    letter-spacing: -.01em;
     white-space: nowrap;
   }
   .route-num.alt { color: var(--ink3); }
@@ -375,7 +436,7 @@
     font-size: 12px;
     font-weight: 600;
     color: var(--ink3);
-    background: var(--blue-50);
+    background: var(--accent-50);
     border-radius: 999px;
     padding: 3px 9px;
     white-space: nowrap;
@@ -406,7 +467,7 @@
     color: var(--ink3);
     border-bottom: 1px solid var(--line-soft);
   }
-  .col-header.out { color: var(--blue); }
+  .col-header.out { color: var(--accent); }
 
   .times-list { padding: 2px 0; }
   .time-row {
@@ -416,7 +477,7 @@
     gap: 8px;
   }
   .time-row + .time-row { border-top: 1px solid var(--line-soft); }
-  .time-row.next-bus { background: var(--blue-50); box-shadow: inset 2px 0 0 var(--blue); }
+  .time-row.next-bus { background: var(--accent-50); box-shadow: inset 2px 0 0 var(--accent); }
   .time-row.past, .chain-row.past { opacity: .38; }
   .time-row.skip, .chain-row.skip { opacity: .72; }
   .in-min.days { color: var(--amber); font-weight: 600; }
@@ -430,7 +491,7 @@
     letter-spacing: -.03em;
     min-width: 58px;
   }
-  .time-row.next-bus .time-val { color: var(--blue); }
+  .time-row.next-bus .time-val { color: var(--accent); }
   .time-tag {
     font-size: 11px;
     font-weight: 700;
@@ -438,10 +499,10 @@
     padding: 4px 10px;
     border-radius: 999px;
   }
-  .tag-bus { background: #dbe6fc; color: var(--blue-dark); }
-  .tag-via { background: #d9f2e5; color: #0b6f40; }
+  .tag-bus { background: var(--accent-100); color: var(--accent-dark); }
+  .tag-via { background: var(--green-bg); color: var(--green); }
   .in-min { margin-left: auto; font-size: 12.5px; font-weight: 600; color: var(--ink2); white-space: nowrap; }
-  .time-row.next-bus .in-min { color: var(--blue); font-weight: 600; }
+  .time-row.next-bus .in-min { color: var(--accent); font-weight: 600; }
 
   /* ── БЕРЕЗАНКА ── */
   .chain-row { display: flex; align-items: center; padding: 12px 16px; gap: 12px; }
@@ -475,7 +536,7 @@
   }
   footer p + p { margin-top: 8px; }
   footer .ask { font-weight: 600; }
-  footer a { color: var(--blue); font-weight: 600; text-decoration: none; }
+  footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
   footer a:hover { text-decoration: underline; }
 
   .hidden { display: none !important; }
@@ -518,6 +579,21 @@
 </head>
 <body>
 
+<div class="leaves" aria-hidden="true">
+  <span class="leaf" style="--x:43%;--s:18px;--c:#e0a43a;--d:26s;--delay:-1s;--dx:-62px;--r:-387deg"><svg viewBox="0 0 24 24"><path d="M12 1.5l1.7 3.6 2.3-1.1-.6 4.5 3.1-2.6.6 1.9 2.7-.4-1.1 3.3 1.3.8-4.7 3.6.7 1.6-4.6-.6.1 5.5h-1.2l.1-5.5-4.6.6.7-1.6L3.9 11.5l1.3-.8-1.1-3.3 2.7.4.6-1.9 3.1 2.6-.6-4.5 2.3 1.1z" fill="currentColor"/></svg></span>
+  <span class="leaf" style="--x:76%;--s:16px;--c:#8c5a2b;--d:19s;--delay:-1s;--dx:-58px;--r:414deg"><svg viewBox="0 0 24 24"><path d="M12 2C7 6 4.5 10 5.2 14.6c.5 3.2 3 5.6 6.8 7.4 3.8-1.8 6.3-4.2 6.8-7.4C19.5 10 17 6 12 2z" fill="currentColor"/><path d="M12 4v17" stroke="rgba(0,0,0,.18)" stroke-width="1" fill="none"/></svg></span>
+  <span class="leaf" style="--x:10%;--s:19px;--c:#c8561f;--d:24s;--delay:-13s;--dx:-65px;--r:-314deg"><svg viewBox="0 0 24 24"><path d="M12 1.5l1.7 3.6 2.3-1.1-.6 4.5 3.1-2.6.6 1.9 2.7-.4-1.1 3.3 1.3.8-4.7 3.6.7 1.6-4.6-.6.1 5.5h-1.2l.1-5.5-4.6.6.7-1.6L3.9 11.5l1.3-.8-1.1-3.3 2.7.4.6-1.9 3.1 2.6-.6-4.5 2.3 1.1z" fill="currentColor"/></svg></span>
+  <span class="leaf" style="--x:82%;--s:26px;--c:#8c5a2b;--d:16s;--delay:-18s;--dx:69px;--r:225deg"><svg viewBox="0 0 24 24"><path d="M12 2C7 6 4.5 10 5.2 14.6c.5 3.2 3 5.6 6.8 7.4 3.8-1.8 6.3-4.2 6.8-7.4C19.5 10 17 6 12 2z" fill="currentColor"/><path d="M12 4v17" stroke="rgba(0,0,0,.18)" stroke-width="1" fill="none"/></svg></span>
+  <span class="leaf" style="--x:30%;--s:16px;--c:#8c5a2b;--d:18s;--delay:-9s;--dx:27px;--r:-476deg"><svg viewBox="0 0 24 24"><path d="M12 1.5l1.7 3.6 2.3-1.1-.6 4.5 3.1-2.6.6 1.9 2.7-.4-1.1 3.3 1.3.8-4.7 3.6.7 1.6-4.6-.6.1 5.5h-1.2l.1-5.5-4.6.6.7-1.6L3.9 11.5l1.3-.8-1.1-3.3 2.7.4.6-1.9 3.1 2.6-.6-4.5 2.3 1.1z" fill="currentColor"/></svg></span>
+  <span class="leaf" style="--x:17%;--s:25px;--c:#a8401c;--d:24s;--delay:-26s;--dx:-34px;--r:-497deg"><svg viewBox="0 0 24 24"><path d="M12 2C7 6 4.5 10 5.2 14.6c.5 3.2 3 5.6 6.8 7.4 3.8-1.8 6.3-4.2 6.8-7.4C19.5 10 17 6 12 2z" fill="currentColor"/><path d="M12 4v17" stroke="rgba(0,0,0,.18)" stroke-width="1" fill="none"/></svg></span>
+  <span class="leaf" style="--x:75%;--s:26px;--c:#d98a1f;--d:21s;--delay:-3s;--dx:60px;--r:-488deg"><svg viewBox="0 0 24 24"><path d="M12 1.5l1.7 3.6 2.3-1.1-.6 4.5 3.1-2.6.6 1.9 2.7-.4-1.1 3.3 1.3.8-4.7 3.6.7 1.6-4.6-.6.1 5.5h-1.2l.1-5.5-4.6.6.7-1.6L3.9 11.5l1.3-.8-1.1-3.3 2.7.4.6-1.9 3.1 2.6-.6-4.5 2.3 1.1z" fill="currentColor"/></svg></span>
+  <span class="leaf" style="--x:9%;--s:25px;--c:#d98a1f;--d:23s;--delay:-21s;--dx:56px;--r:360deg"><svg viewBox="0 0 24 24"><path d="M12 2C7 6 4.5 10 5.2 14.6c.5 3.2 3 5.6 6.8 7.4 3.8-1.8 6.3-4.2 6.8-7.4C19.5 10 17 6 12 2z" fill="currentColor"/><path d="M12 4v17" stroke="rgba(0,0,0,.18)" stroke-width="1" fill="none"/></svg></span>
+  <span class="leaf" style="--x:61%;--s:25px;--c:#e0a43a;--d:21s;--delay:-9s;--dx:-17px;--r:-324deg"><svg viewBox="0 0 24 24"><path d="M12 1.5l1.7 3.6 2.3-1.1-.6 4.5 3.1-2.6.6 1.9 2.7-.4-1.1 3.3 1.3.8-4.7 3.6.7 1.6-4.6-.6.1 5.5h-1.2l.1-5.5-4.6.6.7-1.6L3.9 11.5l1.3-.8-1.1-3.3 2.7.4.6-1.9 3.1 2.6-.6-4.5 2.3 1.1z" fill="currentColor"/></svg></span>
+  <span class="leaf" style="--x:12%;--s:25px;--c:#a8401c;--d:24s;--delay:-15s;--dx:7px;--r:347deg"><svg viewBox="0 0 24 24"><path d="M12 2C7 6 4.5 10 5.2 14.6c.5 3.2 3 5.6 6.8 7.4 3.8-1.8 6.3-4.2 6.8-7.4C19.5 10 17 6 12 2z" fill="currentColor"/><path d="M12 4v17" stroke="rgba(0,0,0,.18)" stroke-width="1" fill="none"/></svg></span>
+  <span class="leaf" style="--x:79%;--s:17px;--c:#c8561f;--d:24s;--delay:-13s;--dx:-38px;--r:277deg"><svg viewBox="0 0 24 24"><path d="M12 1.5l1.7 3.6 2.3-1.1-.6 4.5 3.1-2.6.6 1.9 2.7-.4-1.1 3.3 1.3.8-4.7 3.6.7 1.6-4.6-.6.1 5.5h-1.2l.1-5.5-4.6.6.7-1.6L3.9 11.5l1.3-.8-1.1-3.3 2.7.4.6-1.9 3.1 2.6-.6-4.5 2.3 1.1z" fill="currentColor"/></svg></span>
+  <span class="leaf" style="--x:64%;--s:22px;--c:#c8561f;--d:26s;--delay:-2s;--dx:62px;--r:374deg"><svg viewBox="0 0 24 24"><path d="M12 2C7 6 4.5 10 5.2 14.6c.5 3.2 3 5.6 6.8 7.4 3.8-1.8 6.3-4.2 6.8-7.4C19.5 10 17 6 12 2z" fill="currentColor"/><path d="M12 4v17" stroke="rgba(0,0,0,.18)" stroke-width="1" fill="none"/></svg></span>
+</div>
+
 <header>
   <div class="header-inner">
     <div class="coat-of-arms">
@@ -525,7 +601,7 @@
     </div>
     <div class="header-text">
       <h1>РОЗКЛАД АВТОБУСІВ</h1>
-      <p>м. Південне — всі напрямки</p>
+      <p>м. Південне — всі напрямки 🍂</p>
     </div>
     <div class="clock-wrap">
       <div class="time-badge" id="liveClock">--:--</div>
@@ -1028,7 +1104,7 @@ function renderRoutes() {
       <div class="route-header">
         <span class="${badgeClass}">${route.badge}</span>
         <span class="route-title">${routeTitle(route)}</span>
-        ${route.fare ? `<span class="route-fare">${route.fare}</span>` : ''}
+        ${route.fare ? `<span class="route-fare">Вартість проїзду: ${route.fare}</span>` : ''}
         ${noteText ? `<span class="route-note">${noteText}</span>` : ''}
       </div>`;
 
