@@ -558,7 +558,7 @@
   }
   .col-header.out { color: var(--accent); }
 
-  .times-list { padding: 2px 0; }
+  .times-list { padding: 0; }
   .time-row {
     display: flex;
     align-items: center;
@@ -672,14 +672,23 @@
     .route-title { font-size: 15.5px; }
     .route-note { margin-left: 0; }
     /* дві колонки поруч і на телефоні */
-    .schedule-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .schedule-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+    .direction-col { min-width: 0; }
     .schedule-grid.one-col { grid-template-columns: 1fr; }
-    .time-row { padding: 10px 10px; gap: 4px 6px; flex-wrap: wrap; }
-    .time-val { font-size: 20.5px; min-width: 0; }
-    .time-tag { font-size: 11px; padding: 2px 7px; }
-    .in-min { font-size: 12.5px; }
+    /* усе в один рядок: час → мітка поруч → «через …» праворуч */
+    .time-row { padding: 10px 9px; gap: 5px; flex-wrap: nowrap; min-height: 46px; }
+    .time-val { font-size: 19px; min-width: 0; flex-shrink: 0; }
+    .time-tag { font-size: 10.5px; padding: 2px 6px; white-space: nowrap; flex-shrink: 0; }
+    .in-min { font-size: 11.5px; letter-spacing: -.01em; flex-shrink: 0; }
+    /* якщо рядок не влазить — поступово ущільнюємо (див. fitRows) */
+    .time-row.c1 .in-min .pre { display: none; }
+    .time-row.c2 .time-val { font-size: 17px; }
+    .time-row.c2 .time-tag { font-size: 9.5px; padding: 2px 5px; }
+    .time-row.c2 .in-min { font-size: 10.5px; }
+    .time-row.c4 .in-min:not(.days) { display: none; }
+    .time-row.c4 .in-min.days { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .chain-row { padding: 12px 14px; }
-    .col-header { padding: 10px 10px; font-size: 11.5px; letter-spacing: .02em; }
+    .col-header { padding: 10px 9px; font-size: 10.5px; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
 </style>
 </head>
@@ -2110,6 +2119,13 @@ function humanGap(mins) {
   return h + ' год' + (m ? ' ' + String(m).padStart(2, '0') + ' хв' : '');
 }
 
+/* коротка мітка для вузького екрана: «ч/з Виноградне» → «ч/з Виногр.» */
+function shortVia(v) {
+  const m = v.match(/^(ч\/з\s+)(.+)$/);
+  if (!m || m[2].length <= 7) return v;
+  return m[1] + m[2].slice(0, 6) + '.';
+}
+
 const runsOn = (obj, day) => !obj.days || obj.days.includes(day);
 
 /* «тільки сб і нд» замість глухого «не курсує» */
@@ -2363,9 +2379,9 @@ function renderRoutes() {
           return `<div class="time-row${past ? ' past' : ''}${skip ? ' skip' : ''}${isNext ? ' next-bus' : ''}">
             <span class="time-val">${tr.t}</span>
             ${tr.tag === 'bus' ? '<span class="time-tag tag-bus">БУС</span>' : ''}
-            ${tr.via ? `<span class="time-tag tag-via">${tr.via}</span>` : ''}
+            ${tr.via ? `<span class="time-tag tag-via" data-full="${tr.via}" data-short="${shortVia(tr.via)}">${tr.via}</span>` : ''}
             ${tr.ownDays ? `<span class="in-min days">${daysLabel(tr.ownDays)}</span>` : ''}
-            ${gap !== null && gap <= 90 ? `<span class="in-min">через ${humanGap(gap)}</span>` : ''}
+            ${gap !== null && gap <= 90 ? `<span class="in-min"><span class="pre">через </span>${humanGap(gap)}</span>` : ''}
           </div>`;
         }).join('');
 
@@ -2647,6 +2663,34 @@ if ('serviceWorker' in navigator) {
       }
     });
   }
+  /* рядок розкладу на телефоні завжди в один рядок: якщо не влазить — ущільнюємо крок за кроком */
+  var narrow=window.matchMedia('(max-width: 640px)');
+  function fitRows(){
+    document.querySelectorAll('.time-row').forEach(function(row){
+      row.classList.remove('c1','c2','c3','c4');
+      row.querySelectorAll('.tag-via').forEach(function(t){ t.textContent=t.dataset.full; });
+      if (!narrow.matches) return;
+      var over=function(){ return row.scrollWidth > row.clientWidth + 0.5; };
+      if (!over()) return;
+      row.classList.add('c1'); if (!over()) return;
+      row.classList.add('c2'); if (!over()) return;
+      row.classList.add('c3');
+      row.querySelectorAll('.tag-via').forEach(function(t){ t.textContent=t.dataset.short; });
+      if (!over()) return;
+      row.classList.add('c4');
+    });
+  }
+  var fitQ=false;
+  function queueFit(){ if(!fitQ){ fitQ=true; requestAnimationFrame(function(){ fitQ=false; fitRows(); ends(); }); } }
+  document.addEventListener('DOMContentLoaded', function(){
+    var root=document.querySelector('main')||document.body;
+    new MutationObserver(function(ms){
+      if (ms.some(function(m){ return m.type==='childList' && !(m.target.classList && m.target.classList.contains('tag-via')); })) queueFit();
+    }).observe(root,{childList:true,subtree:true});
+    queueFit();
+  });
+  addEventListener('resize', queueFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
   addEventListener('scroll', function(){ if(!tick){ tick=true; requestAnimationFrame(ends); } }, {passive:true});
   addEventListener('resize', ends);
   if (window.ResizeObserver) document.addEventListener('DOMContentLoaded', function(){ var h=document.querySelector('header'); if(h) new ResizeObserver(setH).observe(h); });
