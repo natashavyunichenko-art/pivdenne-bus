@@ -966,7 +966,7 @@ const reaches = (tr, sel) => sel === 'all' || tr.to === sel
 
 const ROUTES = [
   {
-    id: 'r68', group: '68', badge: '№ 68', fare: '95 грн', ends: ['pvd', 'ode'], stops: ['riv'],
+    id: 'r68', group: '68', badge: '№ 68', fare: '114 грн', ends: ['pvd', 'ode'], stops: ['riv'],
     dirs: [
       { from: 'pvd', to: 'ode', times: [
         {t:'5:40'},{t:'6:00'},{t:'6:30',tag:'bus'},{t:'7:00'},{t:'7:25'},
@@ -985,7 +985,7 @@ const ROUTES = [
     ]
   },
   {
-    id: 'r67', group: '67', badge: '№ 67', fare: '90 грн', ends: ['pvd', 'obl'], stops: ['riv'],
+    id: 'r67', group: '67', badge: '№ 67', fare: '108 грн', ends: ['pvd', 'obl'], stops: ['riv'],
     detail: { obl: 'Обл. лікарня (вул. Заболотного)' },
     dirs: [
       { from: 'pvd', to: 'obl', times: [
@@ -1014,7 +1014,7 @@ const ROUTES = [
     ]
   },
   {
-    id: 'rkosh', group: 'koshary', badge: 'КОШАРИ', alt: true, fare: '28,50 грн з автостанції', ends: ['pvd', 'kosh'], detail: { kosh: 'Кошари (Дачі)' },
+    id: 'rkosh', group: 'koshary', badge: 'КОШАРИ', alt: true, fare: '31 грн з автостанції', ends: ['pvd', 'kosh'], detail: { kosh: 'Кошари (Дачі)' },
     dirs: [
       { from: 'pvd', to: 'kosh', times: [
         {t:'7:30'},{t:'9:20'},{t:'11:20'},{t:'13:10'},{t:'15:00'},{t:'17:20'}
@@ -1200,6 +1200,13 @@ function routeTitle(route) {
   return ends.map(k => endLabel(route, k)).join(sep);
 }
 
+/* Однаковий вигляд для запиту й даних: «№68» = «№ 68», будь-який апостроф = ' */
+const norm = s => s.toLowerCase()
+  .replace(/[’‘ʼ`´′]/g, "'")
+  .replace(/№\s+/g, '№')
+  .replace(/\s+/g, ' ')
+  .trim();
+
 const routeSearchText = route =>
   [...route.ends, ...(route.stops || [])].map(k => endLabel(route, k)).join(' ');
 
@@ -1208,17 +1215,17 @@ const routeSearchText = route =>
 const routeShown = route => !route.onlyFor
   || state.dep === route.onlyFor
   || state.to === route.onlyFor
-  || (state.q !== '' && routeSearchText(route).toLowerCase().includes(state.q));
+  || (state.q !== '' && norm(routeSearchText(route)).includes(state.q));
 
 /* ═══════════════ ФІЛЬТРИ ═══════════════ */
 
 /* Шукаємо лише за номером маршруту й назвами напрямків.
    Час навмисно не входить: запит «5» інакше знаходив би 05:40, 15:20 тощо. */
-const matchesQuery = (trip, q) => !q || [
+const matchesQuery = (trip, q) => !q || norm([
   trip.route.badge, routeSearchText(trip.route),
   PLACES[trip.from].from, PLACES[trip.to].to,
   trip.via || '', trip.tag === 'bus' ? 'бус' : ''
-].join(' ').toLowerCase().includes(q);
+].join(' ')).includes(q);
 
 function visibleTrips() {
   return TRIPS.filter(tr =>
@@ -1235,14 +1242,15 @@ function visibleTrips() {
 function findNext() {
   const now = kyivNow();
   const pool = TRIPS.filter(tr =>
-    routeShown(tr.route) && inPlace(state.dep, tr.from) && reaches(tr, state.to));
+    routeShown(tr.route) && inPlace(state.dep, tr.from) && reaches(tr, state.to)
+    && matchesQuery(tr, state.q));
 
   if (state.day !== now.day) {
     const first = pool.filter(tr => runsOn(tr, state.day)).sort((a, b) => a.min - b.min)[0];
     return first ? { trip: first, when: 'day', day: state.day } : null;
   }
 
-  const rest = pool.filter(tr => runsOn(tr, now.day) && tr.min > now.minutes)
+  const rest = pool.filter(tr => runsOn(tr, now.day) && tr.min >= now.minutes)
                    .sort((a, b) => a.min - b.min);
   if (rest.length) return { trip: rest[0], when: 'today', gap: rest[0].min - now.minutes };
 
@@ -1265,7 +1273,7 @@ function renderNext() {
   if (!res) {
     $lbl.textContent = 'НАЙБЛИЖЧИЙ РЕЙС';
     $time.textContent = '—';
-    $route.textContent = 'Для цього пункту відправлення рейсів немає';
+    $route.textContent = state.q ? 'За цим запитом рейсів немає' : 'Для цього пункту відправлення рейсів немає';
     $cd.textContent = '';
     $cdl.textContent = '';
     document.getElementById('tripLine').classList.add('hidden');
@@ -1286,8 +1294,8 @@ function renderNext() {
 
   if (res.when === 'today') {
     $lbl.textContent = 'НАЙБЛИЖЧИЙ АВТОБУС';
-    $cd.textContent = 'через ' + humanGap(res.gap);
-    $cdl.textContent = 'до відправлення';
+    $cd.textContent = (res.gap < 1 ? '' : 'через ') + humanGap(res.gap);
+    $cdl.textContent = res.gap < 1 ? 'відправляється' : 'до відправлення';
   } else if (res.when === 'day') {
     $lbl.textContent = 'ПЕРШИЙ РЕЙС ДНЯ';
     $cd.textContent = WEEK_ON[res.day];
@@ -1330,7 +1338,7 @@ function renderRoutes() {
     if (route.layout === 'chain') {
       const rows = routeTrips.sort((a, b) => a.min - b.min).map(tr => {
         const skip = !runsOn(tr, state.day);
-        const past = !skip && isToday && tr.min <= now.minutes;
+        const past = !skip && isToday && tr.min < now.minutes;
         return `<div class="chain-row${past ? ' past' : ''}${skip ? ' skip' : ''}">
           <span class="chain-time">${tr.t}</span>
           <span class="chain-path"><b>${PLACES[tr.from].name}</b><span class="chain-dash"></span>${PLACES[tr.to].name}</span>
@@ -1353,7 +1361,7 @@ function renderRoutes() {
 
         const rows = trips.map(tr => {
           const skip = !runsOn(tr, state.day);
-          const past = !skip && isToday && tr.min <= now.minutes;
+          const past = !skip && isToday && tr.min < now.minutes;
           const isNext = !skip && isToday && !past && !nextMarked && (state.dep === 'all' || isDep);
           if (isNext) nextMarked = true;
           const gap = !skip && isToday && !past ? tr.min - now.minutes : null;
@@ -1362,7 +1370,7 @@ function renderRoutes() {
             ${tr.tag === 'bus' ? '<span class="time-tag tag-bus">БУС</span>' : ''}
             ${tr.via ? `<span class="time-tag tag-via" data-full="${tr.via}" data-short="${shortVia(tr.via)}">${tr.via}</span>` : ''}
             ${tr.ownDays ? `<span class="in-min days">${daysLabel(tr.ownDays)}</span>` : ''}
-            ${gap !== null && gap <= 90 ? `<span class="in-min"><span class="pre">через </span>${humanGap(gap)}</span>` : ''}
+            ${gap !== null && gap <= 90 ? `<span class="in-min">${gap < 1 ? '' : '<span class="pre">через </span>'}${humanGap(gap)}</span>` : ''}
           </div>`;
         }).join('');
 
@@ -1501,8 +1509,9 @@ document.addEventListener('keydown', e => {
 const $search = document.getElementById('searchInput');
 const $clear = document.getElementById('clearBtn');
 $search.addEventListener('input', function () {
-  state.q = this.value.trim().toLowerCase();
+  state.q = norm(this.value);
   $clear.classList.toggle('hidden', !this.value);
+  renderNext();
   renderRoutes();
   syncFilterState();
 });
@@ -1510,6 +1519,7 @@ $clear.addEventListener('click', () => {
   $search.value = ''; state.q = '';
   $clear.classList.add('hidden');
   $search.focus();
+  renderNext();
   renderRoutes();
   syncFilterState();
 });
